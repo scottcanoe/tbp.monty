@@ -57,6 +57,8 @@ class MontyBase(Monty):
         min_train_steps,
         num_exploratory_steps,
         attention_system: AttentionSystem | None = None,
+        lm_inner_loop_sharing_steps: int | None = None,
+        lm_inner_loop_update_terminal_states: bool = False,
     ) -> None:
         """Initialize the base class.
 
@@ -87,6 +89,17 @@ class MontyBase(Monty):
             num_exploratory_steps: Number of steps required by the exploratory phase.
             attention_system: The attention system to be used.
                 If `None`, a NoopAttentionSystem will be used.
+            lm_inner_loop_sharing_steps: if None (default), each LM is stepped once
+                per Monty step on its sensory input combined with the outputs that
+                lower-level LMs produced on the previous Monty step. If an integer,
+                an inner loop is used instead: all LMs are first stepped on their
+                sensory input only, followed by this many sharing steps in which LMs
+                with LM input are stepped again on the outputs other LMs just
+                produced, so that LM input and sensory input belong to the same
+                sensor location.
+            lm_inner_loop_update_terminal_states: if True, re-evaluate each LM's
+                terminal state before LM outputs are collected for a sharing step
+                (matching steps only). Only used with the inner loop.
 
         Raises:
             ValueError: If `sm_to_lm_matrix` is not defined
@@ -106,6 +119,8 @@ class MontyBase(Monty):
         self.min_eval_steps = min_eval_steps
         self.min_train_steps = min_train_steps
         self.num_exploratory_steps = num_exploratory_steps
+        self.lm_inner_loop_sharing_steps = lm_inner_loop_sharing_steps
+        self.lm_inner_loop_update_terminal_states = lm_inner_loop_update_terminal_states
 
         # Counters, logging, default step_type
         self.step_type = "matching_step"

@@ -1,0 +1,19 @@
+# @package _global_
+
+# Temporary config for the LM inner loop work (sc-8925). Tiny parent training run:
+# one compositional object (cube with TBP logo) at the six cube-face rotations of the
+# parent config (one episode each), used to reproduce
+# the one-step mismatch between LM-to-LM input and sensory input. Not for merging.
+
+defaults:
+  - supervised_pre_training_cows_small_compositional
+  - _self_
+
+experiment:
+  config:
+    train_env_interface_args:
+      object_names:
+        - 002_cube_tbp
+    logging:
+      run_name: lm_inner_loop_repro
+      output_dir: /Users/scott/tbp/projects/lm_inner_loop/results

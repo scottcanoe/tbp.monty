@@ -212,6 +212,9 @@ class EvidenceGraphLM(GraphLM):
             LM.
         hypotheses_updater_args: Dictionary of configuration parameters for the
             hypotheses updater.
+        displace_hypotheses_on_exploratory_steps: Whether to displace hypotheses on
+            exploratory steps that carry features (they are always displaced on
+            location-only steps). Evidence is not updated. Defaults to False.
 
     Debugging Attributes:
         use_multithreading: Whether to calculate evidence updates for different
@@ -252,11 +255,15 @@ class EvidenceGraphLM(GraphLM):
         gsg: EvidenceGoalGenerator | None = None,
         hypotheses_updater_class: type[HypothesesUpdater] = DefaultHypothesesUpdater,
         hypotheses_updater_args: dict | None = None,
+        displace_hypotheses_on_exploratory_steps: bool = False,
         *args,
         **kwargs,
     ) -> None:
         kwargs["initialize_base_modules"] = False
         super().__init__(*args, **kwargs)
+        self.displace_hypotheses_on_exploratory_steps = (
+            displace_hypotheses_on_exploratory_steps
+        )
         # --- LM components ---
         self.graph_memory = EvidenceGraphMemory(
             max_nodes_per_graph=max_nodes_per_graph,
@@ -396,6 +403,11 @@ class EvidenceGraphLM(GraphLM):
             return
 
         buffer_data = self._add_displacements(percepts)
+        if self.displace_hypotheses_on_exploratory_steps:
+            # Keep hypothesis locations in step with the sensor so that `get_output`
+            # stops passing once the MLH has moved off its model. Evidence is
+            # unchanged.
+            self._displace_hypotheses(percepts)
         self.buffer.append(buffer_data)
         self.buffer.append_input_percepts(percepts)
 

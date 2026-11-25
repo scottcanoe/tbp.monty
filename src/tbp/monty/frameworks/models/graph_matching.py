@@ -216,46 +216,84 @@ class MontyForGraphMatching(MontyBase):
 
     def _step_learning_modules(self, ctx: RuntimeContext):
         """Collect inputs and step each learning module."""
-        for i in range(len(self.learning_modules)):
-            sensory_inputs = self._collect_inputs_to_lm(i)
-            # If LM has any inputs, take a step
-            if sensory_inputs:
-                self._set_stepwise_targets(self.learning_modules[i], sensory_inputs)
+        if self.lm_inner_loop_sharing_steps is None:
+            for i in range(len(self.learning_modules)):
+                self._step_learning_module(ctx, i, self._collect_inputs_to_lm(i))
+            return
 
-                if self.step_type == "matching_step":
-                    input_channels = [obs.sender_id for obs in sensory_inputs]
-                    logger.info(
-                        f"Sending input from {input_channels}"
-                        f" to {self.learning_modules[i].learning_module_id}"
-                    )
+        # Inner loop. First inner step: every LM processes its direct sensory input
+        # only. Outputs LMs produced on the previous Monty step are not used.
+        for i in range(len(self.learning_modules)):
+            sensory_inputs = self._combine_inputs(
+                [self.sensor_module_outputs[j] for j in self.sm_to_lm_matrix[i]], []
+            )
+            self._step_learning_module(ctx, i, sensory_inputs)
+
+        # Sharing steps: LMs receive the outputs other LMs just produced, together
+        # with the same sensory input (which provides the location).
+        for _ in range(self.lm_inner_loop_sharing_steps):
+            if (
+                self.lm_inner_loop_update_terminal_states
+                and self.step_type == "matching_step"
+                and self.exceeded_min_steps
+            ):
+                # An LM's terminal state is otherwise only re-evaluated after all LMs
+                # have been stepped, so the output collected here would pair this
+                # step's hypothesis with the previous step's terminal state.
+                for lm in self.learning_modules:
+                    lm.update_terminal_condition()
+            self.learning_module_outputs = [
+                lm.get_output() for lm in self.learning_modules
+            ]
+            for i in range(len(self.learning_modules)):
+                inputs = self._collect_inputs_to_lm(i)
+                has_lm_input = any(msg.sender_type == "LM" for msg in inputs)
+                if not has_lm_input or is_location_only_step(inputs):
+                    continue
                 lm_step_method = getattr(self.learning_modules[i], self.step_type)
                 assert callable(lm_step_method), f"{lm_step_method} must be callable"
-                lm_step_method(ctx, sensory_inputs)
-                if self.step_type == "matching_step":
-                    logger.debug(f"Stepping learning module {i}")
+                lm_step_method(ctx, inputs)
 
-                self.learning_modules[i].add_lm_processing_to_buffer_stats(
-                    lm_processed=not is_location_only_step(sensory_inputs)
-                )
-            else:
-                if self.step_type == "matching_step":
-                    logger.info(f"Skipping step on learning module {i}")
-                self.learning_modules[i].add_lm_processing_to_buffer_stats(
-                    lm_processed=False
-                )
+    def _step_learning_module(
+        self, ctx: RuntimeContext, i: int, sensory_inputs: list[Message]
+    ) -> None:
+        """Step learning module i on the given inputs and update its step stats."""
+        # If LM has any inputs, take a step
+        if sensory_inputs:
+            self._set_stepwise_targets(self.learning_modules[i], sensory_inputs)
 
-                """
-                Target-object remains unchanged if we're not passing information
-                to the LM
-                NOTE we may want to change this if we eventually want it to e.g.
-                classify when it's off an object (i.e. "off-object" is the target); this
-                could be done at the same time as we add better handling of off-object
-                observations
-                TODO make use of a buffer method to handle the below logging
-                """
-                self.learning_modules[i].stepwise_targets_list.append(
-                    self.learning_modules[i].stepwise_target_object
+            if self.step_type == "matching_step":
+                input_channels = [obs.sender_id for obs in sensory_inputs]
+                logger.info(
+                    f"Sending input from {input_channels}"
+                    f" to {self.learning_modules[i].learning_module_id}"
                 )
+            lm_step_method = getattr(self.learning_modules[i], self.step_type)
+            assert callable(lm_step_method), f"{lm_step_method} must be callable"
+            lm_step_method(ctx, sensory_inputs)
+            if self.step_type == "matching_step":
+                logger.debug(f"Stepping learning module {i}")
+
+            self.learning_modules[i].add_lm_processing_to_buffer_stats(
+                lm_processed=not is_location_only_step(sensory_inputs)
+            )
+        else:
+            if self.step_type == "matching_step":
+                logger.info(f"Skipping step on learning module {i}")
+            self.learning_modules[i].add_lm_processing_to_buffer_stats(
+                lm_processed=False
+            )
+
+            # Target-object remains unchanged if we're not passing information
+            # to the LM
+            # NOTE we may want to change this if we eventually want it to e.g.
+            # classify when it's off an object (i.e. "off-object" is the target); this
+            # could be done at the same time as we add better handling of off-object
+            # observations
+            # TODO make use of a buffer method to handle the below logging
+            self.learning_modules[i].stepwise_targets_list.append(
+                self.learning_modules[i].stepwise_target_object
+            )
 
     def _combine_votes(self, votes_per_lm):
         """Combine outgoing votes using lm_to_lm_vote_matrix matrix.

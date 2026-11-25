@@ -1,0 +1,15 @@
+# @package _global_
+
+# Temporary config for the LM inner loop work (sc-8925). The full small-COWS parent
+# training (all objects, six cube-face rotations), with output redirected to the
+# project folder. Not for merging.
+
+defaults:
+  - supervised_pre_training_cows_small_compositional
+  - _self_
+
+experiment:
+  config:
+    logging:
+      run_name: lm_inner_loop_small_cows
+      output_dir: /Users/scott/tbp/projects/lm_inner_loop/results
