@@ -216,47 +216,40 @@ class MontyForGraphMatching(MontyBase):
 
     def _step_learning_modules(self, ctx: RuntimeContext):
         """Collect inputs and step each learning module."""
-        if self.lm_inner_loop_sharing_steps is None:
-            for lm_index in range(len(self.learning_modules)):
-                self._step_learning_module(
-                    ctx, lm_index, self._collect_inputs_to_lm(lm_index)
-                )
+        if not self.lm_inner_loop:
+            for i in range(len(self.learning_modules)):
+                self._step_learning_module(ctx, i, self._collect_inputs_to_lm(i))
             return
 
         # Inner loop. First inner step: every LM processes its direct sensory input
         # only. Outputs LMs produced on the previous Monty step are not used.
-        for lm_index in range(len(self.learning_modules)):
+        for i in range(len(self.learning_modules)):
             sensory_inputs = self._combine_inputs(
-                [self.sensor_module_outputs[j] for j in self.sm_to_lm_matrix[lm_index]],
-                [],
+                [self.sensor_module_outputs[j] for j in self.sm_to_lm_matrix[i]], []
             )
-            self._step_learning_module(ctx, lm_index, sensory_inputs)
+            self._step_learning_module(ctx, i, sensory_inputs)
 
-        # Sharing steps: LMs receive the outputs other LMs just produced, together
+        # Sharing step: LMs receive the outputs other LMs just produced, together
         # with the same sensory input (which provides the location).
-        for _ in range(self.lm_inner_loop_sharing_steps):
-            if (
-                self.lm_inner_loop_update_terminal_states
-                and self.step_type == "matching_step"
-                and self.exceeded_min_steps
-            ):
-                # An LM's terminal state is otherwise only re-evaluated after all LMs
-                # have been stepped, so the output collected here would pair this
-                # step's hypothesis with the previous step's terminal state.
-                for lm in self.learning_modules:
-                    lm.update_terminal_condition()
-            self.learning_module_outputs = [
-                lm.get_output() for lm in self.learning_modules
-            ]
-            for lm_index in range(len(self.learning_modules)):
-                inputs = self._collect_inputs_to_lm(lm_index)
-                has_lm_input = any(msg.sender_type == "LM" for msg in inputs)
-                if not has_lm_input or is_location_only_step(inputs):
-                    continue
-                lm_step_method = getattr(
-                    self.learning_modules[lm_index], self.step_type
-                )
-                lm_step_method(ctx, inputs)
+        if (
+            self.lm_inner_loop_update_terminal_states
+            and self.step_type == "matching_step"
+            and self.exceeded_min_steps
+        ):
+            # An LM's terminal state is otherwise only re-evaluated after all LMs
+            # have been stepped, so the output collected here would pair this
+            # step's hypothesis with the previous step's terminal state.
+            for lm in self.learning_modules:
+                lm.update_terminal_condition()
+        self.learning_module_outputs = [lm.get_output() for lm in self.learning_modules]
+        for i in range(len(self.learning_modules)):
+            inputs = self._collect_inputs_to_lm(i)
+            has_lm_input = any(msg.sender_type == "LM" for msg in inputs)
+            if not has_lm_input or is_location_only_step(inputs):
+                continue
+            lm_step_method = getattr(self.learning_modules[i], self.step_type)
+            assert callable(lm_step_method), f"{lm_step_method} must be callable"
+            lm_step_method(ctx, inputs)
 
     def _step_learning_module(
         self, ctx: RuntimeContext, lm_index: int, sensory_inputs: list[Message]
