@@ -164,24 +164,6 @@ def make_2d_sm(
 
 
 class TwoDSensorModuleInitTest(unittest.TestCase):
-    def test_first_observation_initializes_2d_location_from_world_xy(self) -> None:
-        two_d_sm = make_2d_sm(edge_detector=Mock(return_value=make_no_edge()))
-        world_location = np.array([1.0, 2.0, 3.0])
-        percept = make_message(
-            location=world_location.copy(), on_object=True, pass_message=True
-        )
-        two_d_sm._observation_processor.process = Mock(return_value=percept)
-
-        msg = two_d_sm.step(
-            ctx=RuntimeContext(rng=np.random.RandomState()),
-            observation=sentinel.raw_observation,
-            motor_only_step=False,
-        )
-
-        np.testing.assert_allclose(msg.location, [1.0, 2.0, 0.0])
-        np.testing.assert_allclose(two_d_sm._previous_2d_location, [1.0, 2.0])
-        np.testing.assert_allclose(two_d_sm._previous_3d_location, world_location)
-
     def test_step_handles_off_object_percept_without_pose_vectors(self) -> None:
         two_d_sm = make_2d_sm(edge_detector=Mock(return_value=make_no_edge()))
         percept = Message(
@@ -453,43 +435,4 @@ class TwoDSensorModuleTangentFrameTest(unittest.TestCase):
             two_d_sm._tangent_frame.normal,
             second_normal,
             atol=DEFAULT_TOLERANCE,
-        )
-
-    def test_multi_step_2d_position_accumulated_on_flat_surface(self):
-        two_d_sm = make_2d_sm(edge_detector=Mock(return_value=make_no_edge()))
-        ctx = RuntimeContext(rng=np.random.RandomState())
-
-        locations = [
-            np.array([1.0, 2.0, 0.0]),
-            np.array([2.0, 2.0, 0.0]),
-            np.array([2.0, 4.0, 0.0]),
-        ]
-
-        messages = [
-            make_message(
-                location=location.copy(),
-                on_object=True,
-                pass_message=True,
-                pose_vectors=FLAT_SURFACE_POSE_VECTORS,
-            )
-            for location in locations
-        ]
-        two_d_sm._observation_processor.process = Mock(side_effect=messages)
-
-        outputs = [
-            two_d_sm.step(ctx, sentinel.raw_observation, motor_only_step=False)
-            for _ in messages
-        ]
-
-        np.testing.assert_allclose(two_d_sm._previous_2d_location, [2.0, 4.0])
-        np.testing.assert_allclose(two_d_sm._previous_3d_location, [2.0, 4.0, 0.0])
-
-        np.testing.assert_allclose(outputs[0].location, [1.0, 2.0, 0.0])
-        np.testing.assert_allclose(outputs[1].location, [2.0, 2.0, 0.0])
-        np.testing.assert_allclose(outputs[2].location, [2.0, 4.0, 0.0])
-        np.testing.assert_allclose(
-            outputs[1].displacement["displacement"], [1.0, 0.0, 0.0]
-        )
-        np.testing.assert_allclose(
-            outputs[2].displacement["displacement"], [0.0, 2.0, 0.0]
         )

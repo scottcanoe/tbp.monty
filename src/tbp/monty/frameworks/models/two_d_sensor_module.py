@@ -13,6 +13,7 @@ import logging
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import quaternion as qt
 
 from tbp.monty.cmp import Message
@@ -56,25 +57,23 @@ logger = logging.getLogger(__name__)
 
 
 class TwoDSensorModule(SensorModule):
-    """Sensor Module that extracts edges and other features at 2D locations.
+    """Sensor Module that extracts edges and movements on an object's surface.
 
     Extends the base sensor module to detect edges on an object's surface (e.g.
-    edges of a logo on a cup) and enable an associated LM to build a
-    corresponding 2D model of the 3D object. Movements in 2D are estimated by
-    unrolling the 3D surface into a local tangent plane, which requires extracting
-    surface normals and principal curvatures at each observation point to perform
-    the projection correctly.
+    edges of a logo on a cup). Every output is in world coordinates:
 
-    The 2D position is initialized to the world x,y coordinates. A 2D model is
-    built by accumulating tangent plane displacements.
+    - Location: the observed 3D world location, unchanged from the base SM.
+    - Displacement: the step since the last observation as it would be on the
+      unrolled surface. The 3D step is projected onto the local tangent plane
+      and arc-length corrected with the principal curvatures, then rotated
+      back to world.
+    - Pose vectors: the surface normal, the edge direction and its in-plane
+      perpendicular, computed in the tangent frame and rotated to world.
+    - Sensor-to-world rotation: the tangent frame (u, v, n) as columns.
 
-    Note:
-        This implementation represents the 2D model in the world xy-plane
-        by setting z to zero and initializing 2D position from world x/y.
-        This is appropriate when the relevant camera or object-facing projection
-        is aligned with world xy. It will be incorrect for views whose image
-        plane is not aligned with world xy, for example a camera looking along
-        the x-axis, where the visible plane is closer to yz.
+    The tangent frame is carried from one observation to the next by parallel
+    transport along the surface normals, so the 2D axes stay consistent as the
+    sensor moves.
     """
 
     def __init__(
@@ -141,7 +140,6 @@ class TwoDSensorModule(SensorModule):
         self.state: SensorState | None = None
 
         self._previous_3d_location: np.ndarray | None = None
-        self._previous_2d_location: np.ndarray = np.zeros(2)
         self._tangent_frame: TangentFrame | None = None
 
     def reset(self) -> None:
@@ -149,7 +147,6 @@ class TwoDSensorModule(SensorModule):
         self._percept_filter.reset()
         self.processed_obs = []
         self._previous_3d_location = None
-        self._previous_2d_location = np.zeros(2)
         self._tangent_frame = None
 
     def update_state(self, agent: AgentState) -> None:
@@ -213,15 +210,33 @@ class TwoDSensorModule(SensorModule):
         if motor_only_step:
             observed_state.pass_message = False
 
-        observed_state = self._update_2d_position_and_displacement(
+        observed_state = self._update_displacement(
             observed_state, curvature_pose_vectors, true_surface_normal
         )
+
+        # No frame before the first on-object step: send none, not identity.
+        if self._tangent_frame is not None:
+            observed_state.set_sensor_to_world(self._frame_matrix())
 
         observed_state = self._percept_filter(observed_state)
 
         self.processed_obs.append(observed_state.__dict__)
 
         return observed_state
+
+    def _frame_matrix(self) -> npt.NDArray[np.float64]:
+        """Tangent-to-world rotation; its columns are u, v, n in world.
+
+        Returns:
+            (3, 3) rotation matrix with the tangent frame's axes as columns.
+        """
+        return np.column_stack(
+            [
+                self._tangent_frame.basis_u,
+                self._tangent_frame.basis_v,
+                self._tangent_frame.normal,
+            ]
+        )
 
     def _extract_2d_edge(
         self,
@@ -276,6 +291,8 @@ class TwoDSensorModule(SensorModule):
             surface_normal=surface_normal_3d,
             tangent_frame=self._tangent_frame,
         )
+        # Pose rows from tangent-frame coordinates to world.
+        pose_2d = SurfacePoseVectors(pose_2d.value @ self._frame_matrix().T)
 
         state.morphological_features["pose_vectors"] = pose_2d
         state.morphological_features["pose_fully_defined"] = True
@@ -289,23 +306,27 @@ class TwoDSensorModule(SensorModule):
         else:
             self._tangent_frame.transport(surface_normal_3d)
 
-    def _update_2d_position_and_displacement(
+    def _update_displacement(
         self,
         observed_state: Message,
         pose_3d: SurfacePoseVectors | None,
         surface_normal_3d: np.ndarray | None,
     ) -> Message:
-        """Project the 3D step onto the tangent plane to get a 2D displacement.
+        """Set the displacement to the 3D step unrolled onto the tangent plane.
+
+        The 3D step since the previous observation is projected onto the
+        tangent plane, arc-length corrected, and rotated back to world. The
+        location is left unchanged.
 
         Args:
-            observed_state: Message to update with 2D displacement and position.
+            observed_state: Message to update with the displacement.
             pose_3d: Real pose vectors based on 3D object used for
                 arc-length correction. If None, chord length is used as-is.
             surface_normal_3d: True surface normal from curvature estimation,
                 saved before edge detection may overwrite pose_vectors.
 
         Returns:
-            The updated state with 2D position and displacement.
+            The updated state with the world-frame displacement.
         """
         if not observed_state.get_on_object():
             observed_state.set_displacement(np.zeros(3))
@@ -315,11 +336,6 @@ class TwoDSensorModule(SensorModule):
 
         if self._previous_3d_location is None or surface_normal_3d is None:
             self._previous_3d_location = current_3d_location
-            self._previous_2d_location = current_3d_location[:2].copy()
-            observed_state.location = np.array(
-                # Setting z = 0 assumes that camera is aligned with world xy.
-                [current_3d_location[0], current_3d_location[1], 0.0]
-            )
             return observed_state
 
         displacement_3d = current_3d_location - self._previous_3d_location
@@ -328,14 +344,6 @@ class TwoDSensorModule(SensorModule):
         if np.linalg.norm(d_tan) < DEFAULT_TOLERANCE:
             self._previous_3d_location = current_3d_location
             observed_state.set_displacement(np.zeros(3))
-            observed_state.location = np.array(
-                # See previous comment on setting z = 0.
-                [
-                    self._previous_2d_location[0],
-                    self._previous_2d_location[1],
-                    0.0,
-                ]
-            )
             return observed_state
 
         du = np.dot(d_tan, self._tangent_frame.basis_u)
@@ -355,14 +363,7 @@ class TwoDSensorModule(SensorModule):
                 pose_3d,
             )
 
-        self._previous_2d_location += [du, dv]
         self._previous_3d_location = current_3d_location
-        observed_state.set_displacement(np.array([du, dv, 0.0]))
-        observed_state.location = np.array(
-            [
-                self._previous_2d_location[0],
-                self._previous_2d_location[1],
-                0.0,
-            ]
-        )
+        # The arc-corrected tangent step, in world.
+        observed_state.set_displacement(self._frame_matrix() @ np.array([du, dv, 0.0]))
         return observed_state

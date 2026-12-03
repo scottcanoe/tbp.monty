@@ -19,11 +19,25 @@ from tbp.monty.frameworks.models.graph_matching import (
     MontyForGraphMatching,
 )
 from tbp.monty.frameworks.utils.spatial_arithmetics import (
-    align_orthonormal_vectors,
+    developed_displacement,
+    minimal_rotation,
 )
 from tbp.monty.geometry import OrientationMatrix
 
 logger = logging.getLogger(__name__)
+
+
+def _frame_normal(frame: np.ndarray | None) -> np.ndarray:
+    """Get the normal (z axis) of a vote's frame.
+
+    Args:
+        frame: (3, 3) frame-to-world rotation, or None if the voting LM has no
+            frame (its input is in world).
+
+    Returns:
+        The frame's z axis (the surface normal for a 2D SM), or world z.
+    """
+    return np.array([0.0, 0.0, 1.0]) if frame is None else frame[:, 2]
 
 
 class MontyForEvidenceGraphMatching(MontyForGraphMatching):
@@ -56,15 +70,26 @@ class MontyForEvidenceGraphMatching(MontyForGraphMatching):
                         sensor_disp = np.array(receiving_lm_pose[0]) - np.array(
                             sending_lm_pose[0]
                         )
-                        sensor_rotation_disp, _ = align_orthonormal_vectors(
-                            sending_lm_pose[1:],
-                            receiving_lm_pose[1:],
-                            as_scipy=False,
+                        # sensor_disp is the world offset between the two
+                        # sensors. Each vote moves a sender hypothesis by it,
+                        # rotated into object coordinates by the hypothesis
+                        # pose. On a surface, the offset is first unrolled to
+                        # arc length and the pose turned by the rotation between
+                        # the sensors' normals. Without frames (3D) both normals
+                        # are world z, so neither step changes anything.
+                        sending_normal = _frame_normal(
+                            votes_per_lm[j].get("sensed_frame")
+                        )
+                        receiving_normal = _frame_normal(
+                            votes_per_lm[i].get("sensed_frame")
+                        )
+                        transport = minimal_rotation(sending_normal, receiving_normal)
+                        sensor_disp = developed_displacement(
+                            sensor_disp, sending_normal, receiving_normal
                         )
                         logger.debug(
                             f"LM {j} to {i} - displacement: {sensor_disp}, "
-                            f"rotation: "
-                            f"{sensor_rotation_disp}"
+                            f"transport: {transport}"
                         )
                         for obj in votes_per_lm[j]["possible_states"]:
                             # Get the displacement between the sending and receiving
@@ -87,18 +112,19 @@ class MontyForEvidenceGraphMatching(MontyForGraphMatching):
                                 new_s = copy.deepcopy(s)
                                 match new_s.get_pose_vectors():
                                     case OrientationMatrix(value=orientation):
-                                        rotated_displacement = orientation.dot(
-                                            sensor_disp
+                                        # Same update as displace_hypotheses
+                                        # with frame_delta = transport^T.
+                                        new_s.location = (
+                                            new_s.location + orientation @ sensor_disp
+                                        )
+                                        new_s.morphological_features["pose_vectors"] = (
+                                            OrientationMatrix(orientation @ transport.T)
                                         )
                                     case _:
                                         raise TypeError(
                                             "Only OrientationMatrices can rotate "
                                             "sensor displacements."
                                         )
-                                new_s.transform_morphological_features(
-                                    translation=rotated_displacement,
-                                    rotation=sensor_rotation_disp,
-                                )
                                 transformed_lm_states_for_object.append(new_s)
                             if obj in lm_state_votes:
                                 lm_state_votes[obj].extend(

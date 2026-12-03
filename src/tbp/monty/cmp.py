@@ -53,6 +53,9 @@ class Message:
             as a location-only message that only syncs the receiver's sense of the
             sensor location. Note that the message may still carry features even when
             this is False (e.g. so the motor system can use them).
+        sensor_to_world: (3, 3) rotation from the sender's frame to world; its
+            columns are the frame's axes in world. None if the sender has no
+            frame (see `set_sensor_to_world`).
     """
 
     def __init__(
@@ -77,6 +80,7 @@ class Message:
         self.sender_id = sender_id
         self.sender_type = sender_type
         self.process_features_in_lm = process_features_in_lm
+        self.sensor_to_world: npt.NDArray[np.float64] | None = None
         self._set_allowable_sender_types()
         if self.process_features_in_lm:
             self._check_all_attributes()
@@ -157,6 +161,21 @@ class Message:
         }
         if ppf is not None:
             self.displacement["ppf"] = ppf
+
+    def set_sensor_to_world(
+        self, sensor_to_world: npt.NDArray[np.float64] | None
+    ) -> None:
+        """Attach the rotation from the sender's frame to world.
+
+        Args:
+            sensor_to_world: (3, 3) rotation whose columns are the frame's axes
+                in world, so `sensor_to_world @ v_frame = v_world`. None means
+                the sender has no frame, which is not the same as identity: the
+                LM skips the message when tracking frames and keeps its last
+                one. CameraSM never sends a frame; TwoDSensorModule sends none
+                before its first on-object step.
+        """
+        self.sensor_to_world = sensor_to_world
 
     def get_feature_by_name(self, feature_name):
         if feature_name in self.morphological_features:
