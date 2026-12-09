@@ -1,0 +1,102 @@
+# @package experiment.config.environment
+
+# Seven 2D sensors in a hexagon: patch_1 at the center and patch_2..patch_7 on
+# a ring of radius 0.005 m (the hex pitch), counter-clockwise from +x.
+# Offsets are in the sensor-body frame: x right, y up, looking along -z.
+env_init_args:
+  data_path: ${path.expanduser:${oc.env:MONTY_DATA}/mujoco/objects/compositional_objects}
+  agents:
+    - _target_: tbp.monty.simulators.mujoco.agents.DistantAgent
+      _partial_: true
+      agent_id: agent_id_0
+      sensor_configs:
+        patch_0:
+          _target_: tbp.monty.frameworks.sensors.SensorConfig
+          resolution:
+            width: 64
+            height: 64
+          zoom: 10.0
+        patch_1:
+          _target_: tbp.monty.frameworks.sensors.SensorConfig
+          resolution:
+            width: 64
+            height: 64
+          zoom: 30.0
+        patch_2:
+          _target_: tbp.monty.frameworks.sensors.SensorConfig
+          resolution:
+            width: 64
+            height: 64
+          position:
+            - 0.005
+            - 0.0
+            - 0.0
+          zoom: 30.0
+        patch_3:
+          _target_: tbp.monty.frameworks.sensors.SensorConfig
+          resolution:
+            width: 64
+            height: 64
+          position:
+            - 0.0025
+            - 0.00433
+            - 0.0
+          zoom: 30.0
+        patch_4:
+          _target_: tbp.monty.frameworks.sensors.SensorConfig
+          resolution:
+            width: 64
+            height: 64
+          position:
+            - -0.0025
+            - 0.00433
+            - 0.0
+          zoom: 30.0
+        patch_5:
+          _target_: tbp.monty.frameworks.sensors.SensorConfig
+          resolution:
+            width: 64
+            height: 64
+          position:
+            - -0.005
+            - 0.0
+            - 0.0
+          zoom: 30.0
+        patch_6:
+          _target_: tbp.monty.frameworks.sensors.SensorConfig
+          resolution:
+            width: 64
+            height: 64
+          position:
+            - -0.0025
+            - -0.00433
+            - 0.0
+          zoom: 30.0
+        patch_7:
+          _target_: tbp.monty.frameworks.sensors.SensorConfig
+          resolution:
+            width: 64
+            height: 64
+          position:
+            - 0.0025
+            - -0.00433
+            - 0.0
+          zoom: 30.0
+        patch_8:
+          _target_: tbp.monty.frameworks.sensors.SensorConfig
+          resolution:
+            width: 64
+            height: 64
+          zoom: 5.0
+        view_finder:
+          _target_: tbp.monty.frameworks.sensors.SensorConfig
+          resolution:
+            width: 256
+            height: 256
+          zoom: 1.0
+      position:
+        - 0.0
+        - 1.5
+        - 0.2
+  raise_actuate_missing: false
+env_init_func: ${monty.class:tbp.monty.simulators.mujoco.MuJoCoSimulator}
