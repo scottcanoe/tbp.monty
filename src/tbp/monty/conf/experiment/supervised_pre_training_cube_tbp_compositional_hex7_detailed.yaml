@@ -1,0 +1,61 @@
+# @package _global_
+
+# One-episode version of supervised_pre_training_cows_small_compositional_hex7
+# for inspecting parent learning: 002_cube_tbp at one rotation, 20 steps, with
+# raw SM observations and per-step LM stats written to npz by NpzHandler.
+
+defaults:
+  - /monty: evidencegraph
+  - /monty/motor_system_config: distant_5
+  - /monty/learning_module: evidence_9lm_heterarchy_hex_pretrain
+  - /monty/sensor_module: 9sm_2d3d_hex_dist_slic
+  - /monty/connectivity: 9lm_9sm_heterarchy_hex
+  - /monty/attention_system: default
+  - /environment: mujoco_dist_agent_sensors9_hex_256
+  - /env_interface: train_cows_small_predefined
+  - /env_interface/positioning_procedures_train: getgoodview_viewfinder_patch0
+  - /env_interface/transform: gaussianblur_depthto3d_sensor10_256
+  - /termination: any10_any_mfgm_t3e3exp1000_t20e20tot20
+  - /logging: detailed_info_npz_monty_runs
+
+experiment:
+  _target_: tbp.monty.frameworks.experiments.pretraining_experiments.MontySupervisedObjectPretrainingExperiment
+  config:
+    show_sensor_output: false
+    n_train_epochs: 1
+    n_eval_epochs: 0
+    model_name_or_path: ${constants.compositional_pretrained_dir}/supervised_pre_training_cows_small_2d_children_hex7/pretrained/
+    seed: 42
+    supervised_lm_ids:
+      - learning_module_8
+    train_env_interface_args:
+      object_names:
+        - 002_cube_tbp
+      object_init_sampler:
+        rotations:
+          - [0, 0, 0]
+    monty_config:
+      sensor_modules:
+        sensor_module_0:
+          save_raw_obs: true
+        sensor_module_1:
+          save_raw_obs: true
+        sensor_module_2:
+          save_raw_obs: true
+        sensor_module_3:
+          save_raw_obs: true
+        sensor_module_4:
+          save_raw_obs: true
+        sensor_module_5:
+          save_raw_obs: true
+        sensor_module_6:
+          save_raw_obs: true
+        sensor_module_7:
+          save_raw_obs: true
+        sensor_module_8:
+          save_raw_obs: true
+    environment:
+      env_init_args:
+        data_path: ${path.expanduser:${oc.env:MONTY_DATA}/compositional_objects_1.4_mujoco}
+    logging:
+      run_name: supervised_pre_training_cube_tbp_compositional_hex7_detailed
