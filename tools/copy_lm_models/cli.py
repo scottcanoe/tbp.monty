@@ -24,15 +24,16 @@ The connectivity matrices stored in the checkpoint are replaced with those of
 the target connectivity config. Monty only loads the LMs from a checkpoint, but
 this keeps the checkpoint consistent with the model it is for.
 
-Example, for the hex7 cows_small configs (LM 0: 3D child, LMs 1-7: 2D
-children, LM 8: parent):
+Example, for the hex cows_small configs, voting and no_voting (LM 0: 3D child,
+LMs 1-7: 2D children, LM 8: parent):
 
     V16=$MONTY_MODELS/pretrained_compositional_objects_v16
+    CONNECTIVITY=src/tbp/monty/conf/monty/connectivity
     uv run python -m tools.copy_lm_models.cli \
         --src $V16/supervised_pre_training_cows_small_2d_children/pretrained \
         --dst $V16/supervised_pre_training_cows_small_2d_children_hex7/pretrained \
         --lm-sources 0 1 1 1 1 1 1 1 2 \
-        --connectivity src/tbp/monty/conf/monty/connectivity/9lm_9sm_heterarchy_hex.yaml
+        --connectivity $CONNECTIVITY/9lm_9sm_heterarchy_hex_voting.yaml
 """
 
 from __future__ import annotations

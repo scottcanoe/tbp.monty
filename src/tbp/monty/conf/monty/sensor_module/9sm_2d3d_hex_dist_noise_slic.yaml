@@ -11,9 +11,6 @@ sensor_module_0:
     - mean_depth
     - hsv
     - principal_curvatures_log
-  delta_thresholds:
-    on_object: 0
-    distance: 0.01
   save_raw_obs: false
   noise_params: ${constants.default_all_noise_params}
 sensor_module_1:
@@ -42,9 +39,6 @@ sensor_module_1:
     - coherence
     - mean_depth
     - min_depth
-  delta_thresholds:
-    on_object: 0
-    distance: 0.01
 sensor_module_2:
   _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
   sensor_module_id: patch_2
@@ -71,9 +65,6 @@ sensor_module_2:
     - coherence
     - mean_depth
     - min_depth
-  delta_thresholds:
-    on_object: 0
-    distance: 0.01
 sensor_module_3:
   _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
   sensor_module_id: patch_3
@@ -100,9 +91,6 @@ sensor_module_3:
     - coherence
     - mean_depth
     - min_depth
-  delta_thresholds:
-    on_object: 0
-    distance: 0.01
 sensor_module_4:
   _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
   sensor_module_id: patch_4
@@ -129,9 +117,6 @@ sensor_module_4:
     - coherence
     - mean_depth
     - min_depth
-  delta_thresholds:
-    on_object: 0
-    distance: 0.01
 sensor_module_5:
   _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
   sensor_module_id: patch_5
@@ -158,9 +143,6 @@ sensor_module_5:
     - coherence
     - mean_depth
     - min_depth
-  delta_thresholds:
-    on_object: 0
-    distance: 0.01
 sensor_module_6:
   _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
   sensor_module_id: patch_6
@@ -187,9 +169,6 @@ sensor_module_6:
     - coherence
     - mean_depth
     - min_depth
-  delta_thresholds:
-    on_object: 0
-    distance: 0.01
 sensor_module_7:
   _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
   sensor_module_id: patch_7
@@ -216,9 +195,6 @@ sensor_module_7:
     - coherence
     - mean_depth
     - min_depth
-  delta_thresholds:
-    on_object: 0
-    distance: 0.01
 sensor_module_8:
   _target_: tbp.monty.frameworks.models.sensor_modules.CameraSM
   sensor_module_id: patch_8
@@ -228,9 +204,6 @@ sensor_module_8:
     - on_object
     - hsv
     - principal_curvatures_log
-  delta_thresholds:
-    on_object: 0
-    distance: 0.05
   save_raw_obs: false
   noise_params: ${constants.default_all_noise_params}
 sensor_module_9:

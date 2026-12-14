@@ -214,15 +214,12 @@ experiment:
           - pose_vectors
           - pose_fully_defined
           - on_object
+          - object_coverage
           - min_depth
           - mean_depth
           - hsv
           - principal_curvatures_log
-          delta_thresholds:
-            on_object: 0
-            distance: 0.01
           save_raw_obs: false
-          noise_params: ${constants.default_all_noise_params}
         sensor_module_1:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_1
@@ -237,21 +234,19 @@ experiment:
             sigma_r: 7.0
             depth_edge_threshold: 0.01
             max_center_offset: null
-          noise_params: ${constants.default_all_noise_params}
+          noise_params: null
           features:
           - pose_vectors
           - pose_fully_defined
           - principal_curvatures
           - on_object
+          - object_coverage
           - rgba
           - hsv
           - edge_strength
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            distance: 0.01
         sensor_module_2:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_2
@@ -266,21 +261,19 @@ experiment:
             sigma_r: 7.0
             depth_edge_threshold: 0.01
             max_center_offset: null
-          noise_params: ${constants.default_all_noise_params}
+          noise_params: null
           features:
           - pose_vectors
           - pose_fully_defined
           - principal_curvatures
           - on_object
+          - object_coverage
           - rgba
           - hsv
           - edge_strength
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            distance: 0.01
         sensor_module_3:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_3
@@ -295,21 +288,19 @@ experiment:
             sigma_r: 7.0
             depth_edge_threshold: 0.01
             max_center_offset: null
-          noise_params: ${constants.default_all_noise_params}
+          noise_params: null
           features:
           - pose_vectors
           - pose_fully_defined
           - principal_curvatures
           - on_object
+          - object_coverage
           - rgba
           - hsv
           - edge_strength
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            distance: 0.01
         sensor_module_4:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_4
@@ -324,21 +315,19 @@ experiment:
             sigma_r: 7.0
             depth_edge_threshold: 0.01
             max_center_offset: null
-          noise_params: ${constants.default_all_noise_params}
+          noise_params: null
           features:
           - pose_vectors
           - pose_fully_defined
           - principal_curvatures
           - on_object
+          - object_coverage
           - rgba
           - hsv
           - edge_strength
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            distance: 0.01
         sensor_module_5:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_5
@@ -353,21 +342,19 @@ experiment:
             sigma_r: 7.0
             depth_edge_threshold: 0.01
             max_center_offset: null
-          noise_params: ${constants.default_all_noise_params}
+          noise_params: null
           features:
           - pose_vectors
           - pose_fully_defined
           - principal_curvatures
           - on_object
+          - object_coverage
           - rgba
           - hsv
           - edge_strength
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            distance: 0.01
         sensor_module_6:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_6
@@ -382,21 +369,19 @@ experiment:
             sigma_r: 7.0
             depth_edge_threshold: 0.01
             max_center_offset: null
-          noise_params: ${constants.default_all_noise_params}
+          noise_params: null
           features:
           - pose_vectors
           - pose_fully_defined
           - principal_curvatures
           - on_object
+          - object_coverage
           - rgba
           - hsv
           - edge_strength
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            distance: 0.01
         sensor_module_7:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_7
@@ -411,21 +396,19 @@ experiment:
             sigma_r: 7.0
             depth_edge_threshold: 0.01
             max_center_offset: null
-          noise_params: ${constants.default_all_noise_params}
+          noise_params: null
           features:
           - pose_vectors
           - pose_fully_defined
           - principal_curvatures
           - on_object
+          - object_coverage
           - rgba
           - hsv
           - edge_strength
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            distance: 0.01
         sensor_module_8:
           _target_: tbp.monty.frameworks.models.sensor_modules.CameraSM
           sensor_module_id: patch_8
@@ -433,13 +416,10 @@ experiment:
           - pose_vectors
           - pose_fully_defined
           - on_object
+          - object_coverage
           - hsv
           - principal_curvatures_log
-          delta_thresholds:
-            on_object: 0
-            distance: 0.05
           save_raw_obs: false
-          noise_params: ${constants.default_all_noise_params}
         sensor_module_9:
           _target_: tbp.monty.frameworks.models.salience.sensor_module.SalienceSM
           sensor_module_id: view_finder
@@ -716,7 +696,8 @@ experiment:
       - 025_mug_tbp_vert
       - 027_mug_numenta_vert
       object_init_sampler:
-        _target_: tbp.monty.frameworks.environments.object_init_samplers.RandomRotation
+        _target_: tbp.monty.frameworks.environments.object_init_samplers.Predefined
+        rotations: ${constants.rotations_all}
       positioning_procedures:
       - _target_: tbp.monty.frameworks.environments.positioning_procedures.GetGoodViewFactory
         agent_id: agent_id_0
@@ -736,7 +717,7 @@ experiment:
           ids:
           - learning_module_8
         min_train_steps: 3
-        min_eval_steps: ${constants.min_eval_steps}
+        min_eval_steps: 10
         num_exploratory_steps: 1000
       - _target_: tbp.monty.experiment.recognition_strategy.ObjectRecognition
         max_train_steps: 1000
@@ -759,11 +740,11 @@ experiment:
           wandb_id:
             _target_: wandb.util.generate_id
           wandb_group: benchmark_experiments
-      run_name: randrot_noise_infer_cows_small_compositional_hex7
+      run_name: base_infer_cows_small_compositional_voting
     show_sensor_output: false
     n_train_epochs: 3
-    n_eval_epochs: 10
-    model_name_or_path: ${constants.compositional_pretrained_dir}/supervised_pre_training_cows_small_compositional_hex7/pretrained/
+    n_eval_epochs: ${constants.rotations_all_count}
+    model_name_or_path: ${constants.compositional_pretrained_dir}/supervised_pre_training_cows_small_compositional_voting/pretrained/
     seed: 42
     supervised_lm_ids: []
     python_log_level: DEBUG

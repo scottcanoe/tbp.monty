@@ -219,18 +219,6 @@ experiment:
           - mean_depth
           - hsv
           - principal_curvatures_log
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            principal_curvatures_log:
-            - 2
-            - 2
-            distance: 0.01
           save_raw_obs: false
         sensor_module_1:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
@@ -259,15 +247,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_2:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_2
@@ -295,15 +274,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_3:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_3
@@ -331,15 +301,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_4:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_4
@@ -367,15 +328,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_5:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_5
@@ -403,15 +355,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_6:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_6
@@ -439,15 +382,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_7:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_7
@@ -475,15 +409,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_8:
           _target_: tbp.monty.frameworks.models.sensor_modules.CameraSM
           sensor_module_id: patch_8
@@ -494,18 +419,6 @@ experiment:
           - object_coverage
           - hsv
           - principal_curvatures_log
-          delta_thresholds:
-            on_object: 0
-            n_steps: 100
-            hsv:
-            - 0.2
-            - 0.2
-            - 0.2
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            principal_curvatures_log:
-            - 4
-            - 4
-            distance: 0.05
           save_raw_obs: false
         sensor_module_9:
           _target_: tbp.monty.frameworks.models.salience.sensor_module.SalienceSM
@@ -556,51 +469,7 @@ experiment:
       - []
       - - 0
         - 1
-      lm_to_lm_vote_matrix:
-      - []
-      - - 2
-        - 3
-        - 4
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 3
-        - 4
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 4
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 4
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 4
-        - 5
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 4
-        - 5
-        - 6
-      - []
+      lm_to_lm_vote_matrix: null
       attention_system:
         _target_: tbp.monty.attention.attention_system.DefaultAttentionSystem
     environment:
@@ -817,7 +686,7 @@ experiment:
       monty_data_logger:
         _target_: tbp.monty.frameworks.loggers.exp_logger.BaseMontyLogger
         handlers: []
-      run_name: supervised_pre_training_cows_small_compositional_hex7
+      run_name: supervised_pre_training_cows_small_compositional_no_voting
     show_sensor_output: false
     n_train_epochs: ${constants.rotations_cube_faces_count}
     n_eval_epochs: 3

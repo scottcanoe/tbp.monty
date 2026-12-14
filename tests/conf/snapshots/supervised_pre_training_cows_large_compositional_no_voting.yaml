@@ -1,7 +1,7 @@
 experiment:
   config:
-    do_eval: true
-    do_train: false
+    do_eval: false
+    do_train: true
     monty_config:
       monty_class: ${monty.class:tbp.monty.frameworks.models.evidence_matching.model.MontyForEvidenceGraphMatching}
       motor_system_config:
@@ -43,7 +43,13 @@ experiment:
           max_graph_size: 0.3
           num_model_voxels_per_dim: 100
           max_nodes_per_graph: 2000
-          gsg: null
+          gsg:
+            _target_: tbp.monty.frameworks.models.goal_generation.EvidenceGoalGenerator
+            goal_tolerances:
+              location: 0.015
+            elapsed_steps_factor: 10
+            min_post_goal_success_steps: 100
+            x_percent_scale_factor: 0.75
         learning_module_1:
           hypotheses_updater_class: ${monty.class:tbp.monty.frameworks.models.evidence_matching.burst_sampling.BurstSamplingHypothesesUpdater}
           hypotheses_updater_args:
@@ -57,7 +63,7 @@ experiment:
             patch_1:
               hsv: ${np.array:[0.1, 0.2, 0.2]}
           max_match_distance: 0.0025
-          object_evidence_threshold: 5
+          object_evidence_threshold: 20
           x_percent_threshold: 20
           evidence_threshold_config: all
           max_graph_size: 0.1
@@ -76,7 +82,7 @@ experiment:
             patch_2:
               hsv: ${np.array:[0.1, 0.2, 0.2]}
           max_match_distance: 0.0025
-          object_evidence_threshold: 5
+          object_evidence_threshold: 20
           x_percent_threshold: 20
           evidence_threshold_config: all
           max_graph_size: 0.1
@@ -95,7 +101,7 @@ experiment:
             patch_3:
               hsv: ${np.array:[0.1, 0.2, 0.2]}
           max_match_distance: 0.0025
-          object_evidence_threshold: 5
+          object_evidence_threshold: 20
           x_percent_threshold: 20
           evidence_threshold_config: all
           max_graph_size: 0.1
@@ -114,7 +120,7 @@ experiment:
             patch_4:
               hsv: ${np.array:[0.1, 0.2, 0.2]}
           max_match_distance: 0.0025
-          object_evidence_threshold: 5
+          object_evidence_threshold: 20
           x_percent_threshold: 20
           evidence_threshold_config: all
           max_graph_size: 0.1
@@ -133,7 +139,7 @@ experiment:
             patch_5:
               hsv: ${np.array:[0.1, 0.2, 0.2]}
           max_match_distance: 0.0025
-          object_evidence_threshold: 5
+          object_evidence_threshold: 20
           x_percent_threshold: 20
           evidence_threshold_config: all
           max_graph_size: 0.1
@@ -152,7 +158,7 @@ experiment:
             patch_6:
               hsv: ${np.array:[0.1, 0.2, 0.2]}
           max_match_distance: 0.0025
-          object_evidence_threshold: 5
+          object_evidence_threshold: 20
           x_percent_threshold: 20
           evidence_threshold_config: all
           max_graph_size: 0.1
@@ -171,7 +177,7 @@ experiment:
             patch_7:
               hsv: ${np.array:[0.1, 0.2, 0.2]}
           max_match_distance: 0.0025
-          object_evidence_threshold: 5
+          object_evidence_threshold: 20
           x_percent_threshold: 20
           evidence_threshold_config: all
           max_graph_size: 0.1
@@ -199,13 +205,7 @@ experiment:
           max_graph_size: 0.4
           num_model_voxels_per_dim: 100
           max_nodes_per_graph: 2000
-          gsg:
-            _target_: tbp.monty.frameworks.models.goal_generation.EvidenceGoalGenerator
-            goal_tolerances:
-              location: 0.015
-            elapsed_steps_factor: 10
-            min_post_goal_success_steps: 20
-            x_percent_scale_factor: 0.75
+          gsg: null
       sensor_modules:
         sensor_module_0:
           _target_: tbp.monty.frameworks.models.sensor_modules.CameraSM
@@ -219,18 +219,6 @@ experiment:
           - mean_depth
           - hsv
           - principal_curvatures_log
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            principal_curvatures_log:
-            - 2
-            - 2
-            distance: 0.01
           save_raw_obs: false
         sensor_module_1:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
@@ -259,15 +247,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_2:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_2
@@ -295,15 +274,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_3:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_3
@@ -331,15 +301,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_4:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_4
@@ -367,15 +328,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_5:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_5
@@ -403,15 +355,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_6:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_6
@@ -439,15 +382,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_7:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_7
@@ -475,15 +409,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_8:
           _target_: tbp.monty.frameworks.models.sensor_modules.CameraSM
           sensor_module_id: patch_8
@@ -494,18 +419,6 @@ experiment:
           - object_coverage
           - hsv
           - principal_curvatures_log
-          delta_thresholds:
-            on_object: 0
-            n_steps: 100
-            hsv:
-            - 0.2
-            - 0.2
-            - 0.2
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            principal_curvatures_log:
-            - 4
-            - 4
-            distance: 0.05
           save_raw_obs: false
         sensor_module_9:
           _target_: tbp.monty.frameworks.models.salience.sensor_module.SalienceSM
@@ -556,51 +469,7 @@ experiment:
       - []
       - - 0
         - 1
-      lm_to_lm_vote_matrix:
-      - []
-      - - 2
-        - 3
-        - 4
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 3
-        - 4
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 4
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 4
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 4
-        - 5
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 4
-        - 5
-        - 6
-      - []
+      lm_to_lm_vote_matrix: null
       attention_system:
         _target_: tbp.monty.attention.attention_system.DefaultAttentionSystem
     environment:
@@ -761,26 +630,26 @@ experiment:
         - 1.0
         get_all_points: true
         use_semantic_sensor: false
-    eval_env_interface_args:
+    train_env_interface_args:
       object_names:
       - 001_cube
+      - 006_disk
       - 002_cube_tbp
       - 004_cube_numenta
-      - 006_disk
       - 007_disk_tbp
       - 009_disk_numenta
       - 011_cylinder
-      - 012_cylinder_tbp_horz
-      - 013_cylinder_tbp_vert
-      - 014_cylinder_numenta_horz
-      - 015_cylinder_numenta_vert
       - 016_sphere
+      - 023_mug
+      - 012_cylinder_tbp_horz
+      - 014_cylinder_numenta_horz
       - 017_sphere_tbp
       - 019_sphere_numenta
-      - 023_mug
       - 024_mug_tbp_horz
-      - 025_mug_tbp_vert
       - 026_mug_numenta_horz
+      - 013_cylinder_tbp_vert
+      - 015_cylinder_numenta_vert
+      - 025_mug_tbp_vert
       - 027_mug_numenta_vert
       - 101_cube_sq_ci_sq_ci_st_ci
       - 102_cylinder_tr_ci_he_ci_he_st
@@ -882,6 +751,9 @@ experiment:
       - 198_disk_sq_tr_tr_st_tr_he
       - 199_mug_st_tr_st_sq_sq_tr
       - 200_sphere_sq_ci_he_st_st_ci
+      object_init_sampler:
+        _target_: tbp.monty.frameworks.environments.object_init_samplers.Predefined
+        rotations: ${constants.rotations_cube_faces}
       positioning_procedures:
       - _target_: tbp.monty.frameworks.environments.positioning_procedures.GetGoodViewFactory
         agent_id: agent_id_0
@@ -891,51 +763,38 @@ experiment:
         sensor_id: patch_0
         allow_translation: false
         max_orientation_attempts: 3
-      object_init_sampler:
-        _target_: tbp.monty.frameworks.environments.object_init_samplers.Predefined
-        rotations: ${constants.rotations_3}
-    eval_env_interface_class: ${monty.class:tbp.monty.experiment.environment.OneObjectPerEpisodeInterface}
+    train_env_interface_class: ${monty.class:tbp.monty.experiment.environment.OneObjectPerEpisodeInterface}
     recognition_strategy:
       _target_: tbp.monty.experiment.recognition_strategy.Any
       strategies:
       - _target_: tbp.monty.experiment.recognition_strategy.MontyForGraphMatchingSetStepTypeAndCheckIfDone
         match_criterion:
-          _target_: tbp.monty.experiment.match_criteria.NamedLMsMatch
-          ids:
-          - learning_module_8
+          _target_: tbp.monty.experiment.match_criteria.AnyLMsMatch
+          count: 10
         min_train_steps: 3
-        min_eval_steps: ${constants.min_eval_steps}
+        min_eval_steps: 3
         num_exploratory_steps: 1000
       - _target_: tbp.monty.experiment.recognition_strategy.ObjectRecognition
-        max_train_steps: 1000
-        max_eval_steps: 100
+        max_train_steps: 250
+        max_eval_steps: 500
         max_total_steps: 500
     logging:
-      python_log_level: WARNING
+      python_log_level: INFO
       python_log_to_file: true
       python_log_to_stderr: true
-      output_dir: ${path.expanduser:${oc.env:MONTY_LOGS}/projects/evidence_eval_runs/logs}
+      output_dir: ${path.expanduser:${oc.env:MONTY_MODELS}/my_trained_models}
       monty_data_logger:
-        _target_: tbp.monty.frameworks.loggers.graph_matching_loggers.BasicGraphMatchingLogger
-        handlers:
-        - _target_: tbp.monty.frameworks.loggers.monty_handlers.BasicCSVStatsHandler
-        - _target_: tbp.monty.frameworks.loggers.wandb_handlers.WandbWrapper
-          resume_wandb_run: false
-          wandb_handlers:
-          - _target_: tbp.monty.frameworks.loggers.wandb_handlers.BasicWandbTableStatsHandler
-          - _target_: tbp.monty.frameworks.loggers.wandb_handlers.BasicWandbChartStatsHandler
-          wandb_id:
-            _target_: wandb.util.generate_id
-          wandb_group: benchmark_experiments
-      run_name: base_infer_cows_large_compositional_hex7
+        _target_: tbp.monty.frameworks.loggers.exp_logger.BaseMontyLogger
+        handlers: []
+      run_name: supervised_pre_training_cows_large_compositional_no_voting
     show_sensor_output: false
-    n_train_epochs: 3
-    n_eval_epochs: ${constants.rotations_3_count}
-    model_name_or_path: ${constants.compositional_pretrained_dir}/supervised_pre_training_cows_large_compositional_hex7/pretrained/
+    n_train_epochs: ${constants.rotations_cube_faces_count}
+    n_eval_epochs: 3
+    model_name_or_path: ${constants.compositional_pretrained_dir}/supervised_pre_training_cows_large_2d_children_hex7/pretrained/
     seed: 42
-    supervised_lm_ids: []
-    python_log_level: DEBUG
-  _target_: tbp.monty.frameworks.experiments.object_recognition_experiments.MontyObjectRecognitionExperiment
+    supervised_lm_ids:
+    - learning_module_8
+  _target_: tbp.monty.frameworks.experiments.pretraining_experiments.MontySupervisedObjectPretrainingExperiment
 episodes: all
 num_parallel: 16
 print_cfg: false

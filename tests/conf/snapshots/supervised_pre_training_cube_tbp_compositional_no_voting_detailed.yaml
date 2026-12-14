@@ -219,23 +219,11 @@ experiment:
           - mean_depth
           - hsv
           - principal_curvatures_log
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            principal_curvatures_log:
-            - 2
-            - 2
-            distance: 0.01
-          save_raw_obs: false
+          save_raw_obs: true
         sensor_module_1:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_1
-          save_raw_obs: false
+          save_raw_obs: true
           edge_detector:
             _target_: tbp.monty.frameworks.utils.edge_detection.EdgeDetector
             gaussian_sigma: 1.0
@@ -259,19 +247,10 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_2:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_2
-          save_raw_obs: false
+          save_raw_obs: true
           edge_detector:
             _target_: tbp.monty.frameworks.utils.edge_detection.EdgeDetector
             gaussian_sigma: 1.0
@@ -295,19 +274,10 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_3:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_3
-          save_raw_obs: false
+          save_raw_obs: true
           edge_detector:
             _target_: tbp.monty.frameworks.utils.edge_detection.EdgeDetector
             gaussian_sigma: 1.0
@@ -331,19 +301,10 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_4:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_4
-          save_raw_obs: false
+          save_raw_obs: true
           edge_detector:
             _target_: tbp.monty.frameworks.utils.edge_detection.EdgeDetector
             gaussian_sigma: 1.0
@@ -367,19 +328,10 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_5:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_5
-          save_raw_obs: false
+          save_raw_obs: true
           edge_detector:
             _target_: tbp.monty.frameworks.utils.edge_detection.EdgeDetector
             gaussian_sigma: 1.0
@@ -403,19 +355,10 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_6:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_6
-          save_raw_obs: false
+          save_raw_obs: true
           edge_detector:
             _target_: tbp.monty.frameworks.utils.edge_detection.EdgeDetector
             gaussian_sigma: 1.0
@@ -439,19 +382,10 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_7:
           _target_: tbp.monty.frameworks.models.two_d_sensor_module.TwoDSensorModule
           sensor_module_id: patch_7
-          save_raw_obs: false
+          save_raw_obs: true
           edge_detector:
             _target_: tbp.monty.frameworks.utils.edge_detection.EdgeDetector
             gaussian_sigma: 1.0
@@ -475,15 +409,6 @@ experiment:
           - coherence
           - mean_depth
           - min_depth
-          delta_thresholds:
-            on_object: 0
-            n_steps: 20
-            hsv:
-            - 0.1
-            - 0.1
-            - 0.1
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            distance: 0.01
         sensor_module_8:
           _target_: tbp.monty.frameworks.models.sensor_modules.CameraSM
           sensor_module_id: patch_8
@@ -494,19 +419,7 @@ experiment:
           - object_coverage
           - hsv
           - principal_curvatures_log
-          delta_thresholds:
-            on_object: 0
-            n_steps: 100
-            hsv:
-            - 0.2
-            - 0.2
-            - 0.2
-            pose_vectors: ${np.list_eval:[np.pi / 4, np.pi * 2, np.pi * 2]}
-            principal_curvatures_log:
-            - 4
-            - 4
-            distance: 0.05
-          save_raw_obs: false
+          save_raw_obs: true
         sensor_module_9:
           _target_: tbp.monty.frameworks.models.salience.sensor_module.SalienceSM
           sensor_module_id: view_finder
@@ -556,51 +469,7 @@ experiment:
       - []
       - - 0
         - 1
-      lm_to_lm_vote_matrix:
-      - []
-      - - 2
-        - 3
-        - 4
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 3
-        - 4
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 4
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 5
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 4
-        - 6
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 4
-        - 5
-        - 7
-      - - 1
-        - 2
-        - 3
-        - 4
-        - 5
-        - 6
-      - []
+      lm_to_lm_vote_matrix: null
       attention_system:
         _target_: tbp.monty.attention.attention_system.DefaultAttentionSystem
     environment:
@@ -763,128 +632,13 @@ experiment:
         use_semantic_sensor: false
     train_env_interface_args:
       object_names:
-      - 001_cube
-      - 006_disk
       - 002_cube_tbp
-      - 004_cube_numenta
-      - 007_disk_tbp
-      - 009_disk_numenta
-      - 011_cylinder
-      - 016_sphere
-      - 023_mug
-      - 012_cylinder_tbp_horz
-      - 014_cylinder_numenta_horz
-      - 017_sphere_tbp
-      - 019_sphere_numenta
-      - 024_mug_tbp_horz
-      - 026_mug_numenta_horz
-      - 013_cylinder_tbp_vert
-      - 015_cylinder_numenta_vert
-      - 025_mug_tbp_vert
-      - 027_mug_numenta_vert
-      - 101_cube_sq_ci_sq_ci_st_ci
-      - 102_cylinder_tr_ci_he_ci_he_st
-      - 103_disk_st_sq_sq_st_ci_tr
-      - 104_mug_tr_ci_st_tr_tr_st
-      - 105_sphere_st_he_sq_tr_sq_sq
-      - 106_cube_st_tr_sq_he_ci_tr
-      - 107_cylinder_he_ci_st_ci_st_st
-      - 108_disk_sq_tr_st_ci_ci_ci
-      - 109_mug_he_st_ci_sq_st_sq
-      - 110_sphere_sq_tr_sq_he_st_sq
-      - 111_cube_st_st_st_he_sq_ci
-      - 112_cylinder_tr_he_sq_tr_sq_ci
-      - 113_disk_he_tr_sq_ci_tr_he
-      - 114_mug_tr_st_st_st_sq_ci
-      - 115_sphere_sq_sq_tr_st_ci_ci
-      - 116_cube_he_tr_st_st_tr_sq
-      - 117_cylinder_ci_sq_st_tr_st_ci
-      - 118_disk_sq_tr_ci_sq_st_tr
-      - 119_mug_he_tr_he_sq_sq_tr
-      - 120_sphere_he_st_sq_st_sq_sq
-      - 121_cube_he_he_st_tr_st_sq
-      - 122_cylinder_ci_st_st_ci_st_ci
-      - 123_disk_he_ci_st_he_ci_ci
-      - 124_mug_sq_sq_he_ci_he_sq
-      - 125_sphere_ci_st_st_tr_he_st
-      - 126_cube_sq_tr_sq_ci_sq_st
-      - 127_cylinder_he_st_he_st_he_st
-      - 128_disk_ci_he_ci_st_he_ci
-      - 129_mug_he_sq_sq_ci_ci_sq
-      - 130_sphere_tr_he_he_tr_ci_tr
-      - 131_cube_ci_ci_sq_tr_sq_ci
-      - 132_cylinder_st_ci_sq_he_st_he
-      - 133_disk_he_sq_ci_tr_he_he
-      - 134_mug_tr_sq_tr_ci_tr_ci
-      - 135_sphere_st_ci_ci_st_ci_tr
-      - 136_cube_he_st_he_ci_tr_sq
-      - 137_cylinder_he_sq_tr_tr_sq_tr
-      - 138_disk_ci_he_ci_ci_st_he
-      - 139_mug_ci_ci_ci_sq_he_st
-      - 140_sphere_st_st_tr_sq_st_he
-      - 141_cube_sq_he_tr_tr_sq_st
-      - 142_cylinder_tr_tr_he_tr_tr_tr
-      - 143_disk_he_tr_sq_tr_sq_tr
-      - 144_mug_ci_he_he_tr_tr_st
-      - 145_sphere_sq_he_st_sq_he_st
-      - 146_cube_tr_he_he_st_tr_he
-      - 147_cylinder_ci_sq_st_st_st_he
-      - 148_disk_sq_sq_tr_sq_tr_he
-      - 149_mug_st_st_sq_sq_he_ci
-      - 150_sphere_ci_tr_tr_tr_st_st
-      - 151_cube_st_sq_tr_ci_st_ci
-      - 152_cylinder_ci_st_st_st_ci_st
-      - 153_disk_tr_st_sq_he_ci_ci
-      - 154_mug_sq_ci_tr_st_he_tr
-      - 155_sphere_he_st_he_sq_st_st
-      - 156_cube_st_sq_ci_tr_tr_tr
-      - 157_cylinder_he_tr_tr_he_sq_sq
-      - 158_disk_he_he_he_he_tr_sq
-      - 159_mug_tr_tr_he_he_ci_sq
-      - 160_sphere_ci_ci_ci_he_sq_he
-      - 161_cube_ci_sq_he_he_st_he
-      - 162_cylinder_he_tr_he_he_he_tr
-      - 163_disk_ci_ci_sq_ci_he_st
-      - 164_mug_he_he_sq_tr_tr_sq
-      - 165_sphere_sq_st_tr_ci_st_tr
-      - 166_cube_st_sq_st_sq_st_ci
-      - 167_cylinder_sq_st_st_st_he_sq
-      - 168_disk_he_st_sq_st_sq_he
-      - 169_mug_tr_he_sq_he_tr_he
-      - 170_sphere_he_sq_he_sq_ci_he
-      - 171_cube_sq_st_tr_sq_ci_st
-      - 172_cylinder_ci_tr_st_tr_st_sq
-      - 173_disk_he_sq_he_he_tr_ci
-      - 174_mug_tr_tr_he_he_sq_st
-      - 175_sphere_he_ci_sq_he_he_sq
-      - 176_cube_ci_ci_sq_st_tr_he
-      - 177_cylinder_tr_sq_tr_sq_st_sq
-      - 178_disk_st_sq_he_he_ci_st
-      - 179_mug_sq_he_he_tr_st_he
-      - 180_sphere_tr_he_ci_he_st_he
-      - 181_cube_he_sq_st_st_tr_he
-      - 182_cylinder_tr_st_ci_ci_st_ci
-      - 183_disk_ci_he_tr_sq_ci_st
-      - 184_mug_ci_ci_st_st_ci_sq
-      - 185_sphere_ci_sq_he_tr_ci_sq
-      - 186_cube_ci_sq_st_tr_he_tr
-      - 187_cylinder_ci_st_st_ci_he_tr
-      - 188_disk_tr_ci_tr_sq_he_sq
-      - 189_mug_sq_ci_st_he_tr_he
-      - 190_sphere_st_he_ci_ci_he_sq
-      - 191_cube_tr_ci_tr_tr_tr_sq
-      - 192_cylinder_ci_he_sq_tr_he_ci
-      - 193_disk_sq_ci_st_ci_tr_st
-      - 194_mug_he_sq_sq_he_sq_tr
-      - 195_sphere_ci_st_tr_st_he_he
-      - 196_cube_ci_tr_he_st_he_st
-      - 197_cylinder_ci_st_tr_ci_he_st
-      - 198_disk_sq_tr_tr_st_tr_he
-      - 199_mug_st_tr_st_sq_sq_tr
-      - 200_sphere_sq_ci_he_st_st_ci
       object_init_sampler:
         _target_: tbp.monty.frameworks.environments.object_init_samplers.Predefined
-        rotations: ${constants.rotations_cube_faces}
+        rotations:
+        - - 0
+          - 0
+          - 0
       positioning_procedures:
       - _target_: tbp.monty.frameworks.environments.positioning_procedures.GetGoodViewFactory
         agent_id: agent_id_0
@@ -906,22 +660,29 @@ experiment:
         min_eval_steps: 3
         num_exploratory_steps: 1000
       - _target_: tbp.monty.experiment.recognition_strategy.ObjectRecognition
-        max_train_steps: 250
-        max_eval_steps: 500
-        max_total_steps: 500
+        max_train_steps: 20
+        max_eval_steps: 20
+        max_total_steps: 20
     logging:
       python_log_level: INFO
       python_log_to_file: true
       python_log_to_stderr: true
-      output_dir: ${path.expanduser:${oc.env:MONTY_MODELS}/my_trained_models}
+      output_dir: ${path.expanduser:${oc.env:MONTY_LOGS}/projects/monty_runs/}
       monty_data_logger:
-        _target_: tbp.monty.frameworks.loggers.exp_logger.BaseMontyLogger
-        handlers: []
-      run_name: supervised_pre_training_cows_large_compositional_hex7
+        _target_: tbp.monty.frameworks.loggers.graph_matching_loggers.DetailedGraphMatchingLogger
+        handlers:
+        - _target_: tbp.monty.frameworks.loggers.monty_handlers.BasicCSVStatsHandler
+        - _target_: tbp.monty.frameworks.loggers.npz_handler.NpzHandler
+          episodes: null
+          include: []
+          exclude:
+          - SM_*/raw_observations/*/sensor_frame_data
+          - SM_*/raw_observations/*/cam_to_world
+      run_name: supervised_pre_training_cube_tbp_compositional_no_voting_detailed
     show_sensor_output: false
-    n_train_epochs: ${constants.rotations_cube_faces_count}
-    n_eval_epochs: 3
-    model_name_or_path: ${constants.compositional_pretrained_dir}/supervised_pre_training_cows_large_2d_children_hex7/pretrained/
+    n_train_epochs: 1
+    n_eval_epochs: 0
+    model_name_or_path: ${constants.compositional_pretrained_dir}/supervised_pre_training_cows_small_2d_children_hex7/pretrained/
     seed: 42
     supervised_lm_ids:
     - learning_module_8

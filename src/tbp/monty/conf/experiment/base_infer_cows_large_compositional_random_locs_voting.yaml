@@ -5,13 +5,13 @@ defaults:
   - /monty/motor_system_config: distant_5
   - /monty/learning_module: evidence_9lm_heterarchy_hex_infer
   - /monty/sensor_module: 9sm_2d3d_hex_dist_slic
-  - /monty/connectivity: 9lm_9sm_heterarchy_hex
+  - /monty/connectivity: 9lm_9sm_heterarchy_hex_voting
   - /monty/attention_system: default
   - /environment: mujoco_dist_agent_sensors9_hex_256
   - /env_interface: eval_cows_large_random_locs
   - /env_interface/positioning_procedures_eval: getgoodview_viewfinder_patch0
   - /env_interface/transform: gaussianblur_depthto3d_sensor10_256
-  - /termination: named_lm8_any_mfgm_t3ecexp1000_t1000e100tot500
+  - /termination: named_lm8_any_mfgm_t3e10exp1000_t1000e100tot500
   - /logging: basic_warning_wandb_evidence_eval_runs
 
 experiment:
@@ -20,7 +20,7 @@ experiment:
     show_sensor_output: false
     n_train_epochs: 3
     n_eval_epochs: ${constants.rotations_3_count}
-    model_name_or_path: ${constants.compositional_pretrained_dir}/supervised_pre_training_cows_large_compositional_hex7/pretrained/
+    model_name_or_path: ${constants.compositional_pretrained_dir}/supervised_pre_training_cows_large_compositional_voting/pretrained/
     seed: 42
     supervised_lm_ids: []
     python_log_level: DEBUG
@@ -32,4 +32,4 @@ experiment:
         _target_: tbp.monty.frameworks.environments.object_init_samplers.Predefined
         rotations: ${constants.rotations_3}
     logging:
-      run_name: base_infer_cows_large_compositional_random_locs_hex7
+      run_name: base_infer_cows_large_compositional_random_locs_voting
