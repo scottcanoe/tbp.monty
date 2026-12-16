@@ -11,7 +11,7 @@ defaults:
   - /env_interface: eval_cows_large
   - /env_interface/positioning_procedures_eval: getgoodview_viewfinder_patch0
   - /env_interface/transform: gaussianblur_depthto3d_sensor10_256
-  - /termination: named_lm8_any_mfgm_t3e10exp1000_t1000e100tot500
+  - /termination: named_lm8_any_mfgm_t3e10exp1000_t1000e250tot500
   - /logging: basic_warning_wandb_evidence_eval_runs
 
 experiment:

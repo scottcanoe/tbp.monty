@@ -758,7 +758,7 @@ experiment:
         num_exploratory_steps: 1000
       - _target_: tbp.monty.experiment.recognition_strategy.ObjectRecognition
         max_train_steps: 1000
-        max_eval_steps: 100
+        max_eval_steps: 250
         max_total_steps: 500
     logging:
       python_log_level: WARNING
