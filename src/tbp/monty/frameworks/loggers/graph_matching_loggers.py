@@ -589,6 +589,10 @@ class DetailedGraphMatchingLogger(BasicGraphMatchingLogger):
             ):
                 buffer_data[f"SM_{i}"] = state_dict
 
+        attention_state = model.attention_system.state_dict()
+        if attention_state.get("telemetry", {}).get("grids"):
+            buffer_data["attention_system"] = attention_state
+
         # TODO ensure will work with multiple, independent sensor agents
         buffer_data["motor_system"] = {}
         buffer_data["motor_system"]["action_sequence"] = (

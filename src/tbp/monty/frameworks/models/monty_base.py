@@ -457,6 +457,10 @@ class MontyBase(Monty):
         return agent_obs[sensor_module_id]
 
     @property
+    def attention_system(self) -> AttentionSystem:
+        return self._attention_system
+
+    @property
     def is_motor_only_step(self) -> bool:
         return self.motor_system.motor_only_step
 

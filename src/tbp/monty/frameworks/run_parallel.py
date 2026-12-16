@@ -36,6 +36,9 @@ from tbp.monty.frameworks.experiments.pretraining_experiments import (
     MontySupervisedObjectPretrainingExperiment,
 )
 from tbp.monty.frameworks.experiments.profile import ProfileExperimentMixin
+from tbp.monty.frameworks.loggers.npz_handler import (
+    EXPERIMENT_SUBDIRECTORY as NPZ_TELEMETRY_SUBDIRECTORY,
+)
 from tbp.monty.frameworks.utils.logging_utils import (
     maybe_rename_existing_dir,
     maybe_rename_existing_file,
@@ -48,6 +51,7 @@ __all__ = ["main"]
 logger = logging.getLogger(__name__)
 
 RE_OPEN_LEFT = re.compile(r"^:(\d+)$")  # ":N"
+RE_PARALLEL_EVAL_EPISODE = re.compile(r"-parallel_eval_episode_(\d+)$")
 RE_OPEN_RIGHT = re.compile(r"^(\d+):$")  # "N:"
 RE_CLOSED = re.compile(r"^(\d+)\s*:\s*(\d+)$")  # "A:B"
 RE_SINGLE = re.compile(r"^\d+$")  # "N"
@@ -566,6 +570,22 @@ def post_parallel_eval(experiments: list[Mapping], base_dir: Path) -> None:
             outfile = base_dir / filename
             maybe_rename_existing_file(outfile)
             post_parallel_log_cleanup(filenames, outfile, cat_fn=cat_csv)
+            continue
+
+        if target == "tbp.monty.frameworks.loggers.npz_handler.NpzHandler":
+            # Each parallel run holds one episode, whose file is renamed after the
+            # run's episode index (the eval_stats row) when moved into one folder.
+            outdir = base_dir / NPZ_TELEMETRY_SUBDIRECTORY
+            maybe_rename_existing_dir(outdir)
+            outdir.mkdir(parents=True, exist_ok=True)
+            for pdir in parallel_dirs:
+                paths = sorted((pdir / NPZ_TELEMETRY_SUBDIRECTORY).glob("*.npz"))
+                match = RE_PARALLEL_EVAL_EPISODE.search(pdir.name)
+                for path in paths:
+                    name = path.name
+                    if match is not None and len(paths) == 1:
+                        name = f"episode_{int(match.group(1)):06d}.npz"
+                    shutil.move(path, outdir / name)
             continue
 
     if experiments[0]["config"]["logging"]["python_log_to_file"]:
